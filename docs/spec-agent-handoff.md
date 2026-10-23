@@ -163,9 +163,15 @@ Default (wie `websearch.json`).
 | `powershell` | `if (Test-Path -LiteralPath {workdir}) { Set-Location -LiteralPath {workdir}; <agent> }` |
 
 Der Agent darf nie im falschen Verzeichnis starten, wenn der Wechsel
-fehlschlägt (deshalb kein `;` als Trenner). Die PowerShell-Form ist nur als
-Zeichenkette getestet, **nicht unter Windows ausgeführt** — in `AGENTS.md`
-als offen vermerken.
+fehlschlägt (deshalb kein `;` als Trenner). Die PowerShell-Form wurde am
+2026-10-23 unter Windows 11 in Windows PowerShell 5.1 und pwsh 7.4
+ausgeführt (alle fünf Vorlagen, Stub-Programme statt der Agenten): Pfade mit
+`'`, `$(…)`, `[…]`, Backticks, `;`, `&`, `%`, Umlauten und ein fehlendes
+Arbeitsverzeichnis verhalten sich wie vorgesehen. Dabei gefunden und behoben:
+typografische Apostrophe (Q10). Bekannte Grenze von Windows PowerShell 5.1:
+Sie reicht `"` innerhalb eines Arguments nicht an native Programme weiter
+(aus `Sag "hallo"` wird `Sag hallo`); pwsh 7 übergibt es korrekt. Der
+Standard-Prompt enthält kein `"`.
 
 Platzhalter in Kommandos: `{workdir}`, `{context_file}`, `{prompt}`,
 `{video_id}`, `{video_url}`, `{db_path}`. Unbekannte `{…}` bleiben unverändert.
@@ -195,7 +201,9 @@ Platzhalter in Kommandos: `{workdir}`, `{context_file}`, `{prompt}`,
 
 - `posix` (sh, bash, zsh): in `'…'`; jedes `'` → `'\''`. Leer → `''`.
 - `fish`: in `'…'`; jedes `\` → `\\`, jedes `'` → `\'`. Leer → `''`.
-- `powershell`: in `'…'`; jedes `'` → `''`. Leer → `''`.
+- `powershell`: in `'…'`; jedes `'` → `''`, ebenso jedes typografische
+  Apostroph `‘ ’ ‚ ‛` (U+2018–U+201B) verdoppelt, weil PowerShell auch daran
+  einen Single-Quote-String beendet. Leer → `''`.
 
 | # | Eingabe | posix | fish | powershell |
 |---|---|---|---|---|
@@ -208,6 +216,7 @@ Platzhalter in Kommandos: `{workdir}`, `{context_file}`, `{prompt}`,
 | Q7 | `/home/x/yt agent/über-uns` | `'/home/x/yt agent/über-uns'` | ebenso | ebenso |
 | Q8 | `a!b%c` | `'a!b%c'` | `'a!b%c'` | `'a!b%c'` |
 | Q9 | `\'` (Backslash + Apostroph) | `'\'\'''` | `'\\\''` | `'\'''` |
+| Q10 | `Geht’s` | `'Geht’s'` | `'Geht’s'` | `'Geht’’s'` |
 
 Referenzfälle Auflösung/Slug/Kontext:
 

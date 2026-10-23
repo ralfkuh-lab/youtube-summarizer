@@ -225,38 +225,41 @@ fn video_id_rule() {
 
 #[test]
 fn workdir_base_resolution() {
-    let home = std::path::Path::new("/home/test");
+    // Absolut ist unter Windows nur ein Pfad mit Laufwerk.
+    let (home, absolute) = if cfg!(windows) {
+        (r"C:\home\test", r"D:\srv\yt agent\it's")
+    } else {
+        ("/home/test", "/srv/yt agent/it's")
+    };
+    let home = std::path::Path::new(home);
     assert_eq!(
         super::resolve::resolve_workdir_base("", home),
-        std::path::PathBuf::from("/home/test/yt-agent")
+        home.join("yt-agent")
     );
-    assert_eq!(
-        super::resolve::resolve_workdir_base("~", home),
-        std::path::PathBuf::from("/home/test")
-    );
+    assert_eq!(super::resolve::resolve_workdir_base("~", home), home);
     assert_eq!(
         super::resolve::resolve_workdir_base("~/yt", home),
-        std::path::PathBuf::from("/home/test/yt")
+        home.join("yt")
     );
     assert_eq!(
-        super::resolve::resolve_workdir_base("/srv/yt agent/it's", home),
-        std::path::PathBuf::from("/srv/yt agent/it's")
+        super::resolve::resolve_workdir_base(absolute, home),
+        std::path::PathBuf::from(absolute)
     );
     // Relative Angaben gelten ab dem Home-Verzeichnis (H2), auch ein
     // woertliches `~user`, das nicht aufgeloest wird.
     assert_eq!(
         super::resolve::resolve_workdir_base("yt-agent", home),
-        std::path::PathBuf::from("/home/test/yt-agent")
+        home.join("yt-agent")
     );
     assert_eq!(
         super::resolve::resolve_workdir_base("unter/ordner", home),
-        std::path::PathBuf::from("/home/test/unter/ordner")
+        home.join("unter").join("ordner")
     );
     assert_eq!(
         super::resolve::resolve_workdir_base("~user/yt", home),
-        std::path::PathBuf::from("/home/test/~user/yt")
+        home.join("~user").join("yt")
     );
-    for base in ["", "~", "~/yt", "/srv/yt", "yt-agent", "~user/yt"] {
+    for base in ["", "~", "~/yt", absolute, "yt-agent", "~user/yt"] {
         assert!(
             super::resolve::resolve_workdir_base(base, home).is_absolute(),
             "{base:?} muss absolut sein"

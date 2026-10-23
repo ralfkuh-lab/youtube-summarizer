@@ -110,6 +110,26 @@ fn q9_backslash_before_apostrophe() {
     );
 }
 
+/// Q10: PowerShell beendet Single-Quote-Strings auch an U+2018-U+201B
+/// (unter Windows 5.1 und 7.4 ausgefuehrt: ohne Verdopplung Syntaxfehler).
+#[test]
+fn q10_powershell_doubles_typographic_apostrophes() {
+    let input = "Geht\u{2019}s \u{2018}a\u{2019} \u{201a}b\u{201b} \u{201c}c\u{201d} it's";
+    assert_eq!(
+        shell_quote(input, Shell::Powershell).unwrap(),
+        "'Geht\u{2019}\u{2019}s \u{2018}\u{2018}a\u{2019}\u{2019} \u{201a}\u{201a}b\u{201b}\u{201b} \u{201c}c\u{201d} it''s'"
+    );
+    // POSIX und fish kennen nur das ASCII-Apostroph.
+    assert_eq!(
+        shell_quote("Geht\u{2019}s", Shell::Posix).unwrap(),
+        "'Geht\u{2019}s'"
+    );
+    assert_eq!(
+        shell_quote("Geht\u{2019}s", Shell::Fish).unwrap(),
+        "'Geht\u{2019}s'"
+    );
+}
+
 #[test]
 fn q5_control_characters_are_rejected() {
     for value in [

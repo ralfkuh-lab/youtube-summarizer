@@ -82,7 +82,7 @@ cargo test fetches_transcript_from_innertube_caption_url -- --ignored
 - `npm run tauri -- build` writes the installers to `src-tauri/target/release/bundle/nsis/` and `src-tauri/target/release/bundle/msi/`. A local shortcut `youtube-summarizer-setup.lnk` in the project root is ignored by git, like the Linux symlinks.
 - `.gitattributes` forces LF line endings; do not commit CRLF files.
 - `src-tauri/gen/schemas/` is generated per platform on every build and is not tracked.
-- The PowerShell form of the built-in agent templates (`src-tauri/src/agent_handoff/config.rs`) is tested only as a string (quoting and command shape), not executed on Windows; that run is still open.
+- The PowerShell form of the built-in agent templates (`src-tauri/src/agent_handoff/config.rs`) was executed on Windows 11 in Windows PowerShell 5.1 and pwsh 7.4 on 2026-10-23 (stub executables instead of the agents); results and the known 5.1 limitation (`"` inside a prompt is dropped for native programs) are in `docs/spec-agent-handoff.md`.
 
 ## Current Architecture
 

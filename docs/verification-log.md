@@ -3,6 +3,20 @@
 Ausgelagert aus `TODO.md` (2026-09-20), damit der Startkontext der Agenten klein bleibt.
 Neue Einträge oben anfügen; `TODO.md` führt nur den jeweils letzten Stand.
 
+- 2026-10-23 (Windows 11, Opus 5.5): `origin/main` per Fast-Forward auf 12856dd gezogen, `npm run tauri -- build`
+  (NSIS, MSI), NSIS-Installer still über die Benutzerinstallation gelegt; App vom Maintainer geprüft.
+  Offener Windows-Punkt erledigt: Die eingebauten PowerShell-Vorlagen wurden über den echten `prepare`-Pfad
+  aufgelöst und in Windows PowerShell 5.1.22621 und pwsh 7.4.1 ausgeführt (per `Invoke-Expression`, gleicher
+  Parser wie beim Einfügen; Stub-EXEs für claude/codex/agy/grok/pi protokollieren Arbeitsverzeichnis und
+  Argumente). Grün: alle fünf Vorlagen, Pfade mit `'`, `$(…)`, `[x]`, Backticks, `; & %TEMP% $HOME`, Umlauten;
+  fehlendes Arbeitsverzeichnis startet keinen Agenten; keine Injektion. Befund behoben: PowerShell beendet
+  Single-Quote-Strings auch an `‘ ’ ‚ ‛` (U+2018–U+201B), Prompt oder Pfad mit `’` ergab einen Syntaxfehler;
+  `shell_quote` verdoppelt diese Zeichen jetzt (Test Q10, danach in beiden Versionen grün). Bekannte Grenze:
+  Windows PowerShell 5.1 verliert `"` im Prompt beim Aufruf nativer Programme, pwsh 7 nicht (in der Spec
+  dokumentiert). `workdir_base_resolution` und `a9a_…_string_oracle` setzten Linux-Pfade bzw. POSIX voraus und
+  scheiterten unter Windows; jetzt plattformneutral. Gates: `cargo fmt --check`, `cargo test` 389 bestanden/
+  4 ignoriert, `npm run build`, `npm run test:ui` 160/160 (Chrome).
+
 - 2026-10-17: Agent-Übergabe kopiert standardmäßig den Prompt (Opus 5.5, ohne Delegation; niedriges Risiko, kein
   externes Review). `agent_prepare` liefert zusätzlich `prompt` (Kontextdatei eingesetzt, Zeilenumbrüche erhalten);
   Dialog zuerst mit Radio-Umschalter (vom Maintainer installiert und funktional abgenommen), dann auf Wunsch

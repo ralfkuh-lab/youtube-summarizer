@@ -62,6 +62,20 @@ pub fn shell_quote(value: &str, shell: Shell) -> Result<String, String> {
     Ok(match shell {
         Shell::Posix => format!("'{}'", value.replace('\'', "'\\''")),
         Shell::Fish => format!("'{}'", value.replace('\\', "\\\\").replace('\'', "\\'")),
-        Shell::Powershell => format!("'{}'", value.replace('\'', "''")),
+        Shell::Powershell => format!("'{}'", powershell_escape(value)),
     })
+}
+
+/// PowerShell beendet einen Single-Quote-String auch an den typografischen
+/// Apostrophen U+2018-U+201B; jedes dieser Zeichen wird wie `'` verdoppelt
+/// (wie `CodeGeneration.EscapeSingleQuotedStringContent`).
+fn powershell_escape(value: &str) -> String {
+    let mut out = String::with_capacity(value.len() + 2);
+    for ch in value.chars() {
+        if matches!(ch, '\'' | '\u{2018}' | '\u{2019}' | '\u{201a}' | '\u{201b}') {
+            out.push(ch);
+        }
+        out.push(ch);
+    }
+    out
 }

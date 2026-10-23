@@ -40,7 +40,6 @@ multi-device sync (`docs/spec-sync.md`, server
 - Video-Chat ([Spec](docs/spec-video-chat.md)) — umgesetzt und reviewt; seit 2026-10-09 werden Tool-Ergebnisse früherer Runden beim Senden auf 2 000 Zeichen gekürzt (Delimiter bleiben geschlossen), und Modelle gelten als tool-fähig, außer der Katalog sagt `tool_call: false`. Offen:
   - [ ] Manuell in der installierten App prüfen: Live-Streaming, Tool-Aktivität während der Anfrage, „Stopp“, Video-/Chatwechsel während einer Anfrage (bisher nur per UI-Tests mit Mock und per Automation-API belegt).
 - [ ] Oberfläche (2026-10-09: SVG-Icons statt Emoji, einheitliche Leerzustände, Fokus-/Hover-/Busy-Stile) in der installierten App unter WebKitGTK ansehen.
-- Agent-Übergabe unter Windows: PowerShell-Vorlage tatsächlich ausführen (bisher nur als Zeichenkette getestet, siehe `AGENTS.md`).
 - macOS: erster Build und Start nach [docs/release.md](docs/release.md) (dort die ungeprüften Punkte bestätigen).
 - UI-Tests: Seit 2026-10-11 läuft der Vite-Server im Harness ohne File-Watching (`watch: null`). Vorher hat der parallele Lauf das Inotify-Limit erschöpft (ENOSPC durch `src-tauri/target`); seitdem ist der Parallel-Lauf 156/156 grün. Treten die früheren 30-s-Start-Timeouts („504 Outdated Optimize Dep“) wieder auf, `optimizeDeps.include` prüfen.
 - Ideen:
@@ -61,4 +60,4 @@ multi-device sync (`docs/spec-sync.md`, server
 
 Nur der letzte Stand; ältere Einträge stehen in [docs/verification-log.md](docs/verification-log.md).
 
-- 2026-10-17: „An Agent übergeben“ kopiert standardmäßig nur den Prompt; klassische Reiter „Prompt | Kommando“ über einem bearbeitbaren Ausgabefeld mit fester Höhe (Spec Revision 4). Die Tableiste der Detailansicht nutzt jetzt ebenfalls klassische Reiter. `cargo test` 393 bestanden/4 ignoriert, `cargo fmt --check`, `npm run build`, `npm run test:ui` 160/160, `npm run tauri -- build` grün. Am 2026-10-17 per `sudo dpkg -i youtube-summarizer.deb` installiert. Kein Dev-Server aktiv.
+- 2026-10-23 (Windows 11): PowerShell-Vorlagen der Agent-Übergabe in Windows PowerShell 5.1 und pwsh 7.4 ausgeführt; typografische Apostrophe werden jetzt mit maskiert (Q10), zwei Linux-gebundene Rust-Tests plattformneutral. `cargo test` 389 bestanden/4 ignoriert, `cargo fmt --check`, `npm run build`, `npm run test:ui` 160/160, `npm run tauri -- build` grün; NSIS-Build installiert und vom Maintainer geprüft. Kein Dev-Server aktiv.

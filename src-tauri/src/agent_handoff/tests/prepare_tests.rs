@@ -92,10 +92,18 @@ fn a9a_workdir_base_with_spaces_and_apostrophe_string_oracle() {
     .unwrap();
     let base = temp.path().join("agent it's");
     store_config(&paths, &base, "cd {workdir} && claude {prompt}");
+    // Das Orakel ist POSIX; `auto` waere unter Windows PowerShell.
+    let mut config = config::load(&paths);
+    config.shell = "posix".to_string();
+    config::save(&paths, &config).unwrap();
 
     let handoff = super::super::prepare(&paths, video.id, None, None).unwrap();
-    let workdir = format!("{}/jev-explained-in-7min-abc_-123", base.to_string_lossy());
-    let context_file = format!("{workdir}/context.md");
+    let workdir_path = base.join("jev-explained-in-7min-abc_-123");
+    let workdir = workdir_path.to_string_lossy().into_owned();
+    let context_file = workdir_path
+        .join("context.md")
+        .to_string_lossy()
+        .into_owned();
     let prompt = super::super::resolve::normalize_prompt(
         super::super::config::DEFAULT_PROMPT,
         &context_file,
