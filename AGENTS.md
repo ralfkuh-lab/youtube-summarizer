@@ -17,6 +17,7 @@ This repository is a Tauri 2 YouTube summarizer desktop app. Work in the Tauri a
 - `src/agent-handoff.ts`: "An Agent übergeben" button, handoff dialog (tabs "Prompt"/"Kommando" over an editable output field; copies the prompt by default), clipboard copy (with textarea/`execCommand` fallback), and "Ordner öffnen".
 - `src/agent-settings.ts`: settings UI for the "Agent" tab (workdir, shell, active template, custom templates, prompt, live preview); shares its cached config view with the handoff dialog.
 - `src/find.ts`: in-tab search (Ctrl+F, F3/Shift+F3, magnifier button in the tab bar) for transcript, summary and chat; highlights via the CSS Custom Highlight API without touching the DOM, re-runs on content changes via `MutationObserver`.
+- `src/ui-state.ts`: device-local UI state (summary dialog settings, chat model, chat web search toggle) via `ui_state_get` / `ui_state_set`; loaded once at startup, replaces the former `localStorage` use.
 - `src/icons.ts`: inline SVG line icons (`icon(name)`, `currentColor`); use these instead of emoji or symbol characters.
 - `src/styles.css`: frontend styling.
 - `src-tauri/src/commands.rs`: Tauri command layer delegating to domain modules.
@@ -27,6 +28,8 @@ This repository is a Tauri 2 YouTube summarizer desktop app. Work in the Tauri a
 - `sync-proto/`: protocol types shared by app and server. `sync-server/`: the sync server (own Cargo project, Docker deployment via `sync-server/deploy/deploy.sh`, runs at `https://yt-sync.srv1280390.hstgr.cloud`; operations in `sync-server/README.md`).
 - `src-tauri/src/ai/migration.rs`: legacy AI config migration.
 - `src-tauri/src/ai/`: AI provider/model config (models.dev catalog, ai.json, auth.json) and the OpenAI-compatible chat client; ported from folio, see `docs/spec-ai-port.md`.
+- `src-tauri/src/frontend_server.rs`: picks a free localhost port at startup for `tauri-plugin-localhost` (the YouTube embed needs a real http origin), waits for the server and creates the main window (`"create": false` in `tauri.conf.json`); falls back to the built-in asset protocol with a status-line notice if the server does not come up. Prints `FRONTEND_URL=...` on stdout.
+- `src-tauri/src/ui_state.rs`: `ui-state.json` in the app data dir (UI state per device, not synced), tolerant loading, per-key writes; commands `ui_state_get` / `ui_state_set`.
 - `src-tauri/src/youtube.rs`: YouTube metadata, transcript and chapter fetching.
 - `src-tauri/src/storage.rs`: config and SQLite persistence.
 - `src-tauri/src/automation.rs`: debug-only local automation API for functional tests.

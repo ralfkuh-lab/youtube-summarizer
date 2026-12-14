@@ -16,6 +16,7 @@ import {
 import { seekVideo } from "./detail";
 import { $, confirmDialog, errorMessage } from "./dom-utils";
 import { formatShortDateTime } from "./utils";
+import { getUiState, loadUiState, setUiState } from "./ui-state";
 import { getActiveVideo, setStatus, state, type ChatRun } from "./state";
 import { applyStreamEvent, applyToolEvent, createChatRun } from "./chat-live";
 import {
@@ -45,8 +46,6 @@ import {
 
 export { forgetChatState };
 
-const CHAT_MODEL_KEY = "chatModel";
-const CHAT_WEB_SEARCH_KEY = "chatWebSearch";
 const STREAM_EVENT = "ai:chat_stream";
 const TOOL_EVENT = "ai:chat_tool";
 const INPUT_MAX_LINES = 6;
@@ -66,7 +65,7 @@ export function updateWebSearchToggle() {
   const modelSupports = modelSupportsToolCall($<HTMLSelectElement>("#chatModel").value);
   const available = configured && modelSupports;
   checkbox.disabled = !available;
-  checkbox.checked = available && localStorage.getItem(CHAT_WEB_SEARCH_KEY) === "1";
+  checkbox.checked = available && getUiState().chatWebSearch === true;
   label.title = available
     ? "Websuche fuer diese Frage nutzen"
     : configured
@@ -515,14 +514,14 @@ export function bindChatEvents() {
   $<HTMLSelectElement>("#chatModel").addEventListener("change", (event) => {
     const target = event.target;
     if (target instanceof HTMLSelectElement) {
-      localStorage.setItem(CHAT_MODEL_KEY, target.value);
+      void setUiState("chatModel", target.value);
     }
     updateWebSearchToggle();
   });
   $<HTMLInputElement>("#chatWebSearch").addEventListener("change", (event) => {
     const target = event.target;
     if (target instanceof HTMLInputElement) {
-      localStorage.setItem(CHAT_WEB_SEARCH_KEY, target.checked ? "1" : "0");
+      void setUiState("chatWebSearch", target.checked);
     }
   });
   onWebSearchConfigChanged(() => updateWebSearchToggle());
@@ -536,13 +535,17 @@ export function bindChatEvents() {
 }
 
 async function initChatModelPicker() {
+  // Der Picker wird erst befuellt, wenn die gespeicherte Wahl geladen ist;
+  // gespeichert wird nur auf eine Aenderung durch den Benutzer hin, nie ein
+  // Default. `loadUiState` scheitert nicht.
+  const stored = loadUiState();
   try {
     await ensureAiData();
   } catch (error) {
     setStatus(errorMessage(error));
     return;
   }
-  fillModelPicker($<HTMLSelectElement>("#chatModel"), localStorage.getItem(CHAT_MODEL_KEY));
+  fillModelPicker($<HTMLSelectElement>("#chatModel"), (await stored).chatModel ?? null);
   await loadWebSearchConfig();
   updateWebSearchToggle();
 }

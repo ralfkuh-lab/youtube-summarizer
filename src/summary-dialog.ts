@@ -7,9 +7,9 @@ import { showDetail, switchTab } from "./detail";
 import { getActiveVideo, setBusy, setStatus, state } from "./state";
 import { hideSummaryHistoryBar, renderSummaryMarkdown } from "./summary-view";
 import type { SummaryModules, SummaryPreset, SummarySettings, Video } from "./types";
+import { loadUiState, setUiState } from "./ui-state";
 import { coerceBool } from "./utils";
 
-const SUMMARY_SETTINGS_KEY = "summarySettings";
 const MANAGE_PRESET_VALUE = "__manage__";
 const DEFAULT_PRESET_ID = "standard";
 const STANDARD_PRESET_PROMPT =
@@ -136,14 +136,12 @@ function applySummarySettings(settings: SummarySettings) {
   $<HTMLInputElement>("#summaryModLinks").checked = settings.modules.links;
 }
 
-function loadSummarySettings(): SummarySettings {
-  let settings = defaultSummarySettings();
-  try {
-    const raw = localStorage.getItem(SUMMARY_SETTINGS_KEY);
-    if (raw) settings = parseSummarySettings(JSON.parse(raw));
-  } catch {
-    // ignore corrupt entries
-  }
+/// Wartet auf den gespeicherten Zustand, bevor der Dialog befuellt wird; so
+/// zeigt er beim ersten Oeffnen schon die gespeicherten Werte, und
+/// `saveSummarySettings` liest nie ungeladene Defaults aus dem Formular.
+async function loadSummarySettings(): Promise<SummarySettings> {
+  const stored = await loadUiState();
+  const settings = parseSummarySettings(stored.summarySettings);
   applySummarySettings(settings);
   return settings;
 }
@@ -157,7 +155,7 @@ function saveSummarySettings() {
     presetId: selectedPresetId(),
     modules: readSummaryModules(),
   };
-  localStorage.setItem(SUMMARY_SETTINGS_KEY, JSON.stringify(settings));
+  void setUiState("summarySettings", settings);
 }
 
 function parseModelValue(value: string): [string | null, string | null] {
@@ -462,7 +460,8 @@ export async function openSummaryDialog() {
       return;
     }
   }
-  const saved = loadSummarySettings();
+  const saved = await loadSummarySettings();
+  if (state.activeVideoId !== id) return;
   $<HTMLDetailsElement>("#summaryPromptDetails").open = false;
   try {
     await loadSummaryPresets();

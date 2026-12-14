@@ -14,7 +14,7 @@ lokale SQLite-Datenbank ist weiterhin die einzige Datenquelle der App; ein
 kleiner Sync-Server auf dem eigenen VPS tauscht nur Änderungen aus.
 
 Nicht-Ziele: Synchronisation von Einstellungen (`ai.json`, `agent.json`,
-`summary-presets.json`, Websuche, UI-Zustand in `localStorage`), API-Keys
+`summary-presets.json`, Websuche, UI-Zustand in `ui-state.json`), API-Keys
 (`auth.json`, **nie**), Ende-zu-Ende-Verschlüsselung, Weboberfläche,
 Mehrbenutzerbetrieb, Echtzeit-Push, Ausnahme einzelner Chats vom Sync,
 automatische Wiedervereinigung nach einem Server-Restore.

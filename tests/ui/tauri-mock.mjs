@@ -106,6 +106,8 @@ export const defaultFixtures = {
   // Auth-Status der KI-Anbieter (ProviderId -> true). Schluessel selbst werden
   // nie ausgeliefert, deshalb steht hier nur der Status.
   aiAuthStatus: {},
+  // Startinhalt von ui-state.json (ui_state_get/ui_state_set).
+  uiState: {},
   // Fehler je Command (Commandname -> Fehlertext), additiv fuer neue Tests.
   commandErrors: {},
   // Antwort von ai_catalog_refresh; null = Katalog unveraendert zurueckgeben.
@@ -278,6 +280,20 @@ export function createMockScript(fixtures = {}, delays = {}) {
   }
 
   seedChatStore(initialFixtures.chatSeed);
+
+  // Wie ui-state.json im Backend: ueberlebt ein page.reload() (sessionStorage
+  // bleibt im selben Tab erhalten), ein neuer Browser-Kontext beginnt leer bzw.
+  // mit fixtures.uiState.
+  const UI_STATE_STORAGE_KEY = '__tauriMockUiState';
+  const UI_STATE_KEYS = ['summarySettings', 'chatModel', 'chatWebSearch'];
+  function readUiState() {
+    const raw = sessionStorage.getItem(UI_STATE_STORAGE_KEY);
+    if (raw !== null) return JSON.parse(raw);
+    return JSON.parse(JSON.stringify(initialFixtures.uiState || {}));
+  }
+  function writeUiState(value) {
+    sessionStorage.setItem(UI_STATE_STORAGE_KEY, JSON.stringify(value));
+  }
 
   function chatTitle(text) {
     const normalized = String(text ?? '').trim().split(/\\s+/).join(' ');
@@ -617,6 +633,29 @@ export function createMockScript(fixtures = {}, delays = {}) {
           chat.contextOptions = args?.options || { transcript: true, summaryIds: null };
           callRecord.result = chat;
           return JSON.parse(JSON.stringify(chat));
+        }
+        if (cmd === 'ui_state_get') {
+          const uiState = readUiState();
+          callRecord.result = uiState;
+          return uiState;
+        }
+        if (cmd === 'ui_state_set') {
+          const commandError = (this.fixtures.commandErrors || {})[cmd];
+          if (commandError) throw new Error(commandError);
+          const key = args?.key;
+          if (!UI_STATE_KEYS.includes(key)) {
+            throw new Error("Unbekannter UI-Zustand '" + key + "'");
+          }
+          // Wie ui_state::set_in: genau dieser Schluessel, null loescht ihn.
+          const uiState = readUiState();
+          if (args?.value === null || args?.value === undefined) {
+            delete uiState[key];
+          } else {
+            uiState[key] = args.value;
+          }
+          writeUiState(uiState);
+          callRecord.result = uiState;
+          return JSON.parse(JSON.stringify(uiState));
         }
         if (cmd === 'summary_presets_list') {
           return JSON.parse(JSON.stringify(this.fixtures.summaryPresets || []));

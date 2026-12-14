@@ -58,7 +58,9 @@ Tauri-2-Standard, beim ersten Lauf zu bestätigen und hier nachzutragen:
   Für eine Weitergabe wären ein Apple-Developer-Zertifikat und Notarisierung
   nötig (Tauri: `APPLE_SIGNING_IDENTITY`, `APPLE_ID` u. a.).
 - Zu prüfen: Das Fenster lädt über `tauri-plugin-localhost` von
-  `http://localhost:14220` (eingehende-Verbindungen-Dialog der Firewall?),
+  `http://localhost:<Port>/index.html`; der Port wird bei jedem Start frei
+  gewählt (`src-tauri/src/frontend_server.rs`). Erscheint ein
+  eingehende-Verbindungen-Dialog der Firewall, dann womöglich bei jedem Start?
   Video-Wiedergabe im WKWebView, Zwischenablage bei der Agent-Übergabe, die
   POSIX-Agentenvorlage mit der Standard-Shell zsh, Lage des
   App-Datenverzeichnisses (`~/Library/Application Support/dev.ralf.youtube-summarizer`).

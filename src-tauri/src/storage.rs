@@ -1246,6 +1246,10 @@ pub fn summary_presets_path(paths: &AppPaths) -> PathBuf {
     ai_data_file(paths, "summary-presets.json")
 }
 
+pub fn ui_state_path(paths: &AppPaths) -> PathBuf {
+    ai_data_file(paths, "ui-state.json")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

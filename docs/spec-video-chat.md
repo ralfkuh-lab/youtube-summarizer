@@ -281,8 +281,10 @@ für das neue Video neu auf bzw. leeren ihn), `summary-view.ts`.
 - Kopfzeile: `#chatSelect` (Label = Titel + Datum), „Neuer Chat“ (`#chatNew`),
   Löschen (`#chatDelete`, vorhandener Bestätigungsdialog), Modellwahl
   `#chatModel`: vor dem Befüllen `ensureAiData()`, dann `fillModelPicker`;
-  letzte Wahl in `localStorage` im Format `JSON.stringify([providerId,
-  modelId])` (wie `#summaryModel`).
+  letzte Wahl im Format `JSON.stringify([providerId, modelId])` (wie
+  `#summaryModel`), seit 2026-12-14 als `chatModel` im Backend in
+  `ui-state.json` statt im `localStorage` (Origin wechselt mit dem Port des
+  lokalen Frontend-Servers).
 - **Renderer:** `renderSummaryMarkdown` wird zu einer allgemeinen Funktion
   `renderMarkdownInto(el, markdown, { mermaid: boolean, gen })` umgebaut; der
   Summary-Tab ruft sie mit `#summaryBody` und `state.summaryRenderGen` auf
@@ -389,7 +391,8 @@ eigener Tab „Websuche“ (neben „KI-Anbieter“/„KI-Modelle“) in
 `/` und ein abschließendes `/search` entfernen, dann `/search` anhängen.
 
 `chat_send` erhält `web_search: Option<bool>`. Im Chat Schalter
-`#chatWebSearch`, nur aktivierbar, wenn konfiguriert **und** der Katalog das
+`#chatWebSearch` (Stellung gemerkt als `chatWebSearch: bool` in
+`ui-state.json`), nur aktivierbar, wenn konfiguriert **und** der Katalog das
 Modell nicht ausdrücklich ausschließt (`tool_call: false`); fehlender
 Katalogeintrag oder fehlendes Flag (Custom-Modell) gilt als tool-fähig;
 unterschiedliche Tooltips „Websuche ist nicht konfiguriert“ / „Modell

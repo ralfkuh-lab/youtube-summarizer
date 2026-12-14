@@ -3,6 +3,21 @@
 Ausgelagert aus `TODO.md` (2026-09-20), damit der Startkontext der Agenten klein bleibt.
 Neue Einträge oben anfügen; `TODO.md` führt nur den jeweils letzten Stand.
 
+- 2026-12-14 (Windows 11, Fable 5.2 als Orchestrator, Opus 5.5 als Implementierer): Die installierte App zeigte
+  `ERR_CONNECTION_REFUSED`, weil Windows den festen Port 14220 reserviert hatte (Ausschlussbereich 14193-14292 in
+  `netsh int ipv4 show excludedportrange protocol=tcp`). Der Frontend-Server nimmt jetzt bei jedem Start einen
+  freien Port (`src-tauri/src/frontend_server.rs`), das Hauptfenster entsteht im Code, die Capability erlaubt
+  `http://localhost:*` (gegen `RemoteUrlPattern` aus tauri-utils 2.9.0 geprüft: beliebiger Localhost-Port ja,
+  andere Hosts, https und 127.0.0.1 nein). Die drei `localStorage`-Werte (`summarySettings`, `chatModel`,
+  `chatWebSearch`) liegen in `ui-state.json` (`src-tauri/src/ui_state.rs`, `src/ui-state.ts`), ohne Übernahme der
+  alten Werte. Gates vom Orchestrator wiederholt: `cargo fmt --check`, `cargo test` 401 bestanden/4 ignoriert,
+  `npm run build`, `npm run test:ui` 163/163, `npm run tauri -- build` (NSIS, MSI). Release-Exe mit eigenem
+  WebView2-Profil gestartet: Fenster lädt `http://localhost:30315/index.html` (HTTP 200, Listener auf `::1`),
+  Status „Bereit“, 317 Videos, `ui_state_get` antwortet. NSIS-Installer still über die Benutzerinstallation
+  gelegt; der erste Start direkt danach endete ohne Fenster und ohne Eintrag im Ereignisprotokoll (Ursache
+  ungeklärt), der zweite lief normal (`FRONTEND_URL=http://localhost:37430/index.html`, HTTP 200). Nicht geprüft: Ausweichpfad ohne Server (eingebautes
+  Asset-Protokoll mit Statushinweis), YouTube-Wiedergabe auf dem neuen Port, Linux und macOS.
+
 - 2026-10-23 (Windows 11, Opus 5.5): `origin/main` per Fast-Forward auf 12856dd gezogen, `npm run tauri -- build`
   (NSIS, MSI), NSIS-Installer still über die Benutzerinstallation gelegt; App vom Maintainer geprüft.
   Offener Windows-Punkt erledigt: Die eingebauten PowerShell-Vorlagen wurden über den echten `prepare`-Pfad

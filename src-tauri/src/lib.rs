@@ -7,11 +7,13 @@ mod chat_final;
 mod chat_prompt;
 mod chat_runs;
 mod commands;
+mod frontend_server;
 mod models;
 mod storage;
 mod summarize;
 mod summary_presets;
 mod sync;
+mod ui_state;
 mod websearch;
 mod youtube;
 
@@ -23,17 +25,35 @@ use std::sync::Arc;
 use storage::AppPaths;
 use tauri::{Emitter, Manager};
 
-const LOCALHOST_PORT: u16 = 14220;
-
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(target_os = "linux")]
     force_x11_backend_on_wayland();
 
-    tauri::Builder::default()
-        .plugin(tauri_plugin_localhost::Builder::new(LOCALHOST_PORT).build())
+    // Freier Port fuer den lokalen Frontend-Server, siehe `frontend_server`.
+    let frontend_port = match frontend_server::pick_free_port() {
+        Ok(port) => Some(port),
+        Err(error) => {
+            eprintln!(
+                "Kein freier Port fuer den lokalen Frontend-Server: {error}; das Fenster \
+                 nutzt das eingebaute Asset-Protokoll, der YouTube-Player kann dort scheitern."
+            );
+            None
+        }
+    };
+
+    let mut builder = tauri::Builder::default();
+    if let Some(port) = frontend_port {
+        builder = builder.plugin(
+            tauri_plugin_localhost::Builder::new(port)
+                .host(frontend_server::HOST)
+                .build(),
+        );
+    }
+
+    builder
         .plugin(tauri_plugin_opener::init())
-        .setup(|app| {
+        .setup(move |app| {
             let app_dir = app.path().app_data_dir().map_err(setup_error)?;
             fs::create_dir_all(&app_dir).map_err(setup_error)?;
 
@@ -94,6 +114,8 @@ pub fn run() {
                 automation::start(managed_paths);
             }
 
+            frontend_server::create_main_window(app, frontend_port)?;
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -127,6 +149,8 @@ pub fn run() {
             commands::summary_preset_delete,
             commands::get_summaries,
             commands::delete_summary,
+            ui_state::ui_state_get,
+            ui_state::ui_state_set,
             // Video-Chat (Etappe 1)
             chat::chat_list,
             chat::chat_messages,

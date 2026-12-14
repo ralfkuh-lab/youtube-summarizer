@@ -35,6 +35,8 @@ multi-device sync (`docs/spec-sync.md`, server
 `https://yt-sync.srv1280390.hstgr.cloud`) and the local-agent handoff
 (`docs/spec-agent-handoff.md`).
 
+- 2026-12-14: Frontend server port is picked freely at every start (Windows had reserved the former fixed port 14220, the window stayed blank); UI settings (`summarySettings`, `chatModel`, `chatWebSearch`) moved from `localStorage` to `ui-state.json` in the backend. Release build installed on Windows (NSIS); a YouTube playback check on the installed build is still pending.
+
 ## Next TODOs
 
 - Video-Chat ([Spec](docs/spec-video-chat.md)) — umgesetzt und reviewt; seit 2026-10-09 werden Tool-Ergebnisse früherer Runden beim Senden auf 2 000 Zeichen gekürzt (Delimiter bleiben geschlossen), und Modelle gelten als tool-fähig, außer der Katalog sagt `tool_call: false`. Offen:
@@ -51,7 +53,7 @@ multi-device sync (`docs/spec-sync.md`, server
 
 ## Known Notes
 
-- The automation API is only available in debug builds and prints its URL as `AUTOMATION_URL=http://127.0.0.1:<port>/api`.
+- The automation API is only available in debug builds and prints its URL as `AUTOMATION_URL=http://127.0.0.1:<port>/api`. The frontend server prints `FRONTEND_URL=http://localhost:<port>/index.html`; in `npm run tauri dev` the window loads that URL too and the plugin serves `dist/` from disk (not Vite), so run `npm run build` to see frontend changes.
 - The ignored Rust test `fetches_transcript_from_innertube_caption_url` uses live YouTube network access.
 - Node >= 20 is required for development/builds; the installed app does not need Node.
 - The app is installed as a deb package (`sudo dpkg -i youtube-summarizer.deb`), see AGENTS.md.
@@ -60,4 +62,4 @@ multi-device sync (`docs/spec-sync.md`, server
 
 Nur der letzte Stand; ältere Einträge stehen in [docs/verification-log.md](docs/verification-log.md).
 
-- 2026-10-23 (Windows 11): PowerShell-Vorlagen der Agent-Übergabe in Windows PowerShell 5.1 und pwsh 7.4 ausgeführt; typografische Apostrophe werden jetzt mit maskiert (Q10), zwei Linux-gebundene Rust-Tests plattformneutral. `cargo test` 389 bestanden/4 ignoriert, `cargo fmt --check`, `npm run build`, `npm run test:ui` 160/160, `npm run tauri -- build` grün; NSIS-Build installiert und vom Maintainer geprüft. Kein Dev-Server aktiv.
+- 2026-12-14 (Windows 11): Frontend-Server auf frei gewähltem Port, UI-Einstellungen in `ui-state.json`. `cargo test` 401 bestanden/4 ignoriert, `cargo fmt --check`, `npm run build`, `npm run test:ui` 163/163, `npm run tauri -- build` (NSIS, MSI) grün; Release-Exe gestartet, Fenster lädt von `http://localhost:<Port>/index.html`. NSIS-Build installiert, die installierte App läuft (Port 37430). YouTube-Wiedergabe nicht geprüft. Kein Dev-Server aktiv.

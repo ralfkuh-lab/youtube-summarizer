@@ -24,6 +24,7 @@ import { bindSyncSettingsEvents } from "./sync-settings";
 import { bindWebSearchSettingsEvents } from "./websearch-settings";
 import { appTemplate } from "./template";
 import type { Collection, Video } from "./types";
+import { loadUiState } from "./ui-state";
 import { isVideoStatusFilter } from "./utils";
 
 const app = document.querySelector<HTMLDivElement>("#app");
@@ -40,6 +41,8 @@ initState({ statusEl: statusText });
 initAiConfig({ statusModelEl: statusModel, setStatus });
 initDetail();
 initLibrary();
+// Frueh laden, damit Dialoge und Picker die gespeicherten Werte sofort haben.
+void loadUiState();
 bindEvents();
 void loadInitialData();
 
@@ -130,6 +133,15 @@ function bindEscapeToCloseModals() {
   });
 }
 
+const LOCAL_SERVER_UNAVAILABLE_MESSAGE =
+  "Lokaler Frontend-Server nicht verfügbar – der YouTube-Player funktioniert eventuell nicht (Details in der Fehlerausgabe)";
+
+/// Vom Backend gesetzt, wenn der lokale Frontend-Server nicht startete und das
+/// Fenster auf das eingebaute Asset-Protokoll ausweichen musste.
+function localServerUnavailable(): boolean {
+  return (window as { __YTS_LOCAL_SERVER_UNAVAILABLE__?: boolean }).__YTS_LOCAL_SERVER_UNAVAILABLE__ === true;
+}
+
 async function loadInitialData() {
   setBusy(true, "Videos werden geladen...");
   try {
@@ -144,7 +156,7 @@ async function loadInitialData() {
     renderCollectionList();
     renderVideoList();
     applyConfig(config);
-    setStatus("Bereit");
+    setStatus(localServerUnavailable() ? LOCAL_SERVER_UNAVAILABLE_MESSAGE : "Bereit");
   } catch (error) {
     setStatus(errorMessage(error));
   } finally {

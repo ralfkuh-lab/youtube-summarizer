@@ -31,8 +31,13 @@ Zusätzlich:
   „Bearbeitet" plus Link „Zurücksetzen". Jede Änderung an
   Vorlage/Modulen/Detailgrad/Sprache rekomponiert den Text und verwirft eine
   Handbearbeitung (Badge macht das sichtbar; heutiges Verhalten ist gleich).
-- Alle Auswahlen werden wie bisher in `localStorage` gemerkt
-  (`summarySettings`), inkl. Preset-Id und Modul-Flags.
+- Alle Auswahlen werden gemerkt (`summarySettings`), inkl. Preset-Id und
+  Modul-Flags. Seit 2026-12-14 liegen sie nicht mehr im `localStorage`,
+  sondern im Backend in `ui-state.json` (`ui_state_get`/`ui_state_set`,
+  `src-tauri/src/ui_state.rs`, Frontend `src/ui-state.ts`): Der Port des
+  lokalen Frontend-Servers und damit der Origin wechseln bei jedem Start. Der
+  Dialog öffnet erst, wenn der Zustand geladen ist; gespeichert wird beim
+  Start einer Zusammenfassung.
 
 ## Prompt-Komposition (Frontend)
 
@@ -172,7 +177,8 @@ CREATE INDEX … ON summaries(video_id);
    Zeitmarken-Format, Delimiter-Kollision.
 2. **Dialog-Frontend**: Komposition, Checkboxen, Preset-Dropdown +
    Verwaltungsdialog, collapsible Prompt mit Bearbeitet-Badge/Reset,
-   localStorage-Erweiterung.
+   Erweiterung der gespeicherten Einstellungen (damals `localStorage`, heute
+   `ui-state.json`).
 3. **Rendering-Frontend**: Mermaid, Timestamp-Links → `seekVideo`,
    Historie-UI im Summary-Tab.
 
