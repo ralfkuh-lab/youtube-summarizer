@@ -62,4 +62,4 @@ multi-device sync (`docs/spec-sync.md`, server
 
 Nur der letzte Stand; ältere Einträge stehen in [docs/verification-log.md](docs/verification-log.md).
 
-- 2026-12-14 (Windows 11): Frontend-Server auf frei gewähltem Port, UI-Einstellungen in `ui-state.json`. `cargo test` 401 bestanden/4 ignoriert, `cargo fmt --check`, `npm run build`, `npm run test:ui` 163/163, `npm run tauri -- build` (NSIS, MSI) grün; Release-Exe gestartet, Fenster lädt von `http://localhost:<Port>/index.html`. NSIS-Build installiert, die installierte App läuft (Port 37430). YouTube-Wiedergabe nicht geprüft. Kein Dev-Server aktiv.
+- 2026-12-24: Videos mit deaktiviertem Einbetten (oEmbed 401) lassen sich hinzufügen; der Titel kommt dann aus der Watch-Seite. Nach Rebase auf f36a165: `cargo test` 407 bestanden/5 ignoriert, `npm run build`, `npm run test:ui` 163/163, Netztest `adds_video_with_embedding_disabled` (inkl. Transkript) grün. Unter Linux installiert ist der Build vor dem Rebase (ohne af45309 und f36a165); neuer Build und Installation offen. Kein Dev-Server aktiv.

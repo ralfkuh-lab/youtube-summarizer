@@ -122,6 +122,14 @@ pub async fn fetch_transcript(client: &Client, video_id: &str) -> AppResult<Stri
         .map_err(|err| format!("Transkript konnte nicht serialisiert werden: {err}"))
 }
 
+/// Reads the title from the watch HTML. Fallback for videos with embedding
+/// disabled, for which oembed answers 401.
+pub fn title_from_html(html: &str) -> Option<String> {
+    let data = extract_json_assignment(html, "ytInitialPlayerResponse")?;
+    let title = data.pointer("/videoDetails/title")?.as_str()?.trim();
+    (!title.is_empty()).then(|| title.to_string())
+}
+
 /// Reads the full video description from the watch HTML's player response.
 pub fn description_from_html(html: &str) -> Option<String> {
     let data = extract_json_assignment(html, "ytInitialPlayerResponse")?;
@@ -669,6 +677,39 @@ mod tests {
         let empty = "<script>var ytInitialPlayerResponse = {\"videoDetails\":{\"shortDescription\":\"  \"}};</script>";
         assert_eq!(description_from_html(empty), None);
         assert_eq!(description_from_html("<html></html>"), None);
+    }
+
+    #[test]
+    fn title_from_html_reads_title_and_ignores_missing_or_empty() {
+        let page = |details: &str| {
+            format!(
+                "<script>var ytInitialPlayerResponse = {{\"videoDetails\":{details}}};</script>"
+            )
+        };
+        assert_eq!(
+            title_from_html(&page(r#"{"title":"A \u0026 B"}"#)).as_deref(),
+            Some("A & B")
+        );
+        assert_eq!(title_from_html(&page(r#"{"title":" "}"#)), None);
+        assert_eq!(title_from_html(&page("{}")), None);
+        assert_eq!(title_from_html("<html></html>"), None);
+    }
+
+    #[tokio::test]
+    #[ignore = "requires YouTube network access"]
+    async fn adds_video_with_embedding_disabled() {
+        let temp = tempfile::TempDir::new().unwrap();
+        let paths = crate::storage::AppPaths {
+            db_path: temp.path().join("videos.db"),
+            config_path: temp.path().join("config.json"),
+        };
+        crate::storage::init_db(&paths).unwrap();
+        let video = crate::commands::add_video_impl(&paths, "IddbKvjYdL4".to_string())
+            .await
+            .expect("video");
+        assert!(video.title.contains("Mistral"), "{}", video.title);
+        assert_eq!(video.transcript_error, None);
+        assert!(video.transcript.is_some_and(|t| t.len() > 1000));
     }
 
     #[tokio::test]

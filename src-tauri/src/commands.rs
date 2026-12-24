@@ -7,7 +7,7 @@ use crate::ai::catalog::{self as ai_catalog, CatalogResult};
 use crate::ai::client::{self as ai_client, ChatMessage};
 use crate::ai::config::{AiConfigError, AiConfigService};
 use crate::ai::types::{AiConfig, AuthStatus, Catalog, CustomProviderDefinition};
-use crate::models::{Collection, NewVideo, Summary, Video};
+use crate::models::{Collection, NewVideo, Summary, Video, VideoInfo};
 use crate::storage::{self, AppPaths, AppResult};
 use crate::summarize::{self, SummaryTarget};
 use crate::summary_presets::{self, SummaryPreset};
@@ -410,13 +410,23 @@ pub async fn add_video_impl(paths: &AppPaths, url: String) -> AppResult<Video> {
     let client = http_client()?;
     // Fetch oembed (title) and the watch HTML in parallel; the watch HTML is
     // loaded at most once and provides both publish date and chapters. A failed
-    // HTML fetch leaves both None without failing add_video (oembed stays hard).
+    // HTML fetch leaves both None without failing add_video. A failed oembed
+    // request (401 when embedding is disabled) falls back to the HTML title.
     let (info, html) = tokio::join!(
         youtube::fetch_video_info(&client, &video_id),
         youtube::fetch_watch_html(&client, &video_id),
     );
-    let mut info = info?;
     let html = html.ok();
+    let mut info = info.or_else(|error| {
+        html.as_deref()
+            .and_then(youtube::title_from_html)
+            .map(|title| VideoInfo {
+                title,
+                thumbnail_url: youtube::thumbnail_url(&video_id),
+                published_at: None,
+            })
+            .ok_or(error)
+    })?;
     info.published_at = html.as_deref().and_then(youtube::publish_date_from_html);
 
     let thumbnail_data = youtube::download_thumbnail(&client, &video_id).await;
