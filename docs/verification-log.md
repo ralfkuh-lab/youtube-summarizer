@@ -7,7 +7,9 @@ Neue Einträge oben anfügen; `TODO.md` führt nur den jeweils letzten Stand.
   mit 401, `add_video_impl` nimmt den Titel nun aus `videoDetails.title` der Watch-Seite. Unit-Test für
   `title_from_html`, ignorierter Netztest `adds_video_with_embedding_disabled` (IddbKvjYdL4, Titel und Transkript) grün.
   Gates: `cargo fmt --check`, `npm run build`, nach Rebase auf f36a165 `cargo test` 407 bestanden/5 ignoriert,
-  `npm run test:ui` 163/163. Installierter Linux-Build stammt vom Stand vor dem Rebase.
+  `npm run test:ui` 163/163. Am 2026-12-25 `npm run tauri -- build` aus 568c962, Binary aus dem deb
+  mit isoliertem Profil unter Xvfb gestartet (`FRONTEND_URL` nach ca. 1 s, HTTP 200), danach installiert.
+  YouTube-Wiedergabe über den neuen Port unter Linux nicht geprüft.
 
 - 2026-12-14 (Windows 11, Fable 5.2 als Orchestrator, Opus 5.5 als Implementierer): Die installierte App zeigte
   `ERR_CONNECTION_REFUSED`, weil Windows den festen Port 14220 reserviert hatte (Ausschlussbereich 14193-14292 in
